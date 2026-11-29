@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Dot, Formatter, Renderer, Stave, StaveNote, Voice } from 'vexflow'
 import { tubes, type Song } from '../music'
 
-const duration: Record<number, string> = { 0.5: '8', 1: 'q', 1.5: 'q', 2: 'h', 4: 'w' }
+const duration: Record<number, string> = { 0.25: '16', 0.5: '8', 1: 'q', 1.5: 'q', 2: 'h', 4: 'w' }
 
 export function Score({ song, current }: { song: Song; current: number }) {
   const ref = useRef<HTMLDivElement>(null)
