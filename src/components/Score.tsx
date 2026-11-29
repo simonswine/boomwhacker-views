@@ -26,7 +26,7 @@ export function Score({ song, current }: { song: Song; current: number }) {
         stave.setContext(context).draw()
         const notes = song.measures[m].map(event => {
           const active = index++ === current
-          const note = new StaveNote({ keys: [event.type === 'note' ? `${event.pitch[0].toLowerCase()}/${event.pitch[1]}` : 'b/4'], duration: `${duration[event.beats]}${event.type === 'rest' ? 'r' : ''}` })
+          const note = new StaveNote({ keys: [event.type === 'note' ? `${event.pitch[0].toLowerCase()}/${event.pitch[1]}` : 'b/4'], duration: `${duration[event.beats]}${event.beats === 1.5 ? 'd' : ''}${event.type === 'rest' ? 'r' : ''}` })
           if (event.beats === 1.5) Dot.buildAndAttach([note])
           if (event.type === 'note') note.setStyle({ fillStyle: tubes[event.pitch].color, strokeStyle: tubes[event.pitch].color })
           if (active) note.setStyle({ fillStyle: '#242838', strokeStyle: '#242838' })
