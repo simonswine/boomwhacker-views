@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Dot, Formatter, Renderer, Stave, StaveNote, Voice } from 'vexflow'
 import { tubes, type Song } from '../music'
 
@@ -6,22 +6,32 @@ const duration: Record<number, string> = { 0.5: '8', 1: 'q', 1.5: 'q', 2: 'h', 4
 
 export function Score({ song, current }: { song: Song; current: number }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(760)
+  useEffect(() => {
+    const root = ref.current
+    if (!root || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(Math.min(760, entry.contentRect.width))
+    })
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => {
     const root = ref.current
     if (!root) return
     root.replaceChildren()
     let index = 0
-    // Two measures per line keeps the notation readable on small screens.
-    for (let line = 0; line < song.measures.length; line += 2) {
+    const measuresPerLine = width < 600 ? 1 : 2
+    for (let line = 0; line < song.measures.length; line += measuresPerLine) {
       const row = document.createElement('div')
       row.className = 'score-row'
       root.appendChild(row)
-      const width = 760
       const renderer = new Renderer(row, Renderer.Backends.SVG)
       renderer.resize(width, 205)
       const context = renderer.getContext()
-      for (let m = line; m < Math.min(line + 2, song.measures.length); m++) {
-        const stave = new Stave((m - line) * 370 + 10, 20, 370)
+      const staveWidth = (width - 20) / measuresPerLine
+      for (let m = line; m < Math.min(line + measuresPerLine, song.measures.length); m++) {
+        const stave = new Stave((m - line) * staveWidth + 10, 20, staveWidth)
         if (m === line) stave.addClef('treble').addTimeSignature('4/4')
         stave.setContext(context).draw()
         const notes = song.measures[m].map(event => {
@@ -48,6 +58,16 @@ export function Score({ song, current }: { song: Song; current: number }) {
         })
       }
     }
-  }, [song, current])
+    if (current >= 0) {
+      const active = root.querySelector('.note-label.active')
+      const row = active?.closest('.score-row')
+      if (row) {
+        const bounds = row.getBoundingClientRect()
+        if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+          row.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        }
+      }
+    }
+  }, [song, current, width])
   return <div className="score" ref={ref} aria-label={`Sheet music for ${song.title}`} />
 }
