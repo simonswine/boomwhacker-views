@@ -15,6 +15,12 @@ export const tubes: Record<Pitch, { color: string; label: string; frequency: num
 const n = (pitch: Pitch, beats = 1): Event => ({ type: 'note', pitch, beats })
 
 export const songs: Song[] = [
+  { id: 'bluey', title: 'Bluey Theme Song', subtitle: 'A playful melody', tempo: 110, measures: [
+    [n('A4', .5), n('G4', .5), n('F4', .5), n('E4', .5), n('C4', 2)],
+    [n('D4', .5), n('F4', .5), n('D4', .5), n('C4', 2), { type: 'rest', beats: .5 }],
+    [n('A4', .5), n('G4', .5), n('F4', .5), n('E4', .5), n('C4', 2)],
+    [n('D4', .5), n('F4', 2), { type: 'rest', beats: 1.5 }],
+  ] },
   { id: 'wheels', title: 'The Wheels on the Bus', subtitle: 'A sing-along favorite', tempo: 110, measures: [
     [n('C4'), n('F4'), n('F4'), n('F4')], [n('F4'), n('A4'), n('C5', 2)],
     [n('A4'), n('F4'), n('F4', 2)], [n('E4'), n('C4'), n('C4', 2)],
